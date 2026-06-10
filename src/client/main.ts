@@ -10,7 +10,7 @@ import {
 } from '../shared/protocol';
 import { PuzzleView } from './puzzle';
 import type { DragState, RemoteCursor } from './types';
-import { generatePieces } from './voronoi';
+import { generatePieces, generateDebugData } from './voronoi';
 
 // --- room id from URL (server also redirects, this is a client-side guard) ---
 
@@ -31,6 +31,9 @@ const uploadBtn = document.getElementById('uploadBtn') as HTMLButtonElement;
 const fileInput = document.getElementById('fileInput') as HTMLInputElement;
 const solvedOverlay = document.getElementById('solved')!;
 const toast = document.getElementById('toast')!;
+const devPanel = document.getElementById('devPanel')!;
+const devSlider = document.getElementById('devSlider') as HTMLInputElement;
+const devStage = document.getElementById('devStage')!;
 
 const view = new PuzzleView(canvas);
 
@@ -142,6 +145,7 @@ function loadPuzzle(image: RoomImage): void {
   img.onload = () => {
     const shapes = generatePieces(roomSeed, image.width, image.height, DEFAULT_PIECE_COUNT);
     view.setPuzzle(shapes, img, image.width, image.height);
+    view.setDebugData(generateDebugData(roomSeed, image.width, image.height, DEFAULT_PIECE_COUNT));
     updateHud();
   };
   img.src = image.dataUrl;
@@ -281,6 +285,32 @@ canvas.addEventListener(
 );
 
 window.addEventListener('resize', () => view.resize());
+
+const STAGE_LABELS = [
+  'drag to reveal layers',
+  'layer 1: simplex noise field',
+  'layer 2: voronoi cells',
+  'layer 3: poisson disk seeds',
+];
+
+function updateDevStage(t: number): void {
+  const idx = t <= 0 ? 0 : t < 1/3 ? 1 : t < 2/3 ? 2 : 3;
+  devStage.textContent = STAGE_LABELS[idx];
+}
+
+devSlider.addEventListener('input', () => {
+  const t = parseInt(devSlider.value) / 100;
+  view.debugSliderT = t;
+  updateDevStage(t);
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === '`') {
+    view.debugOverlay = !view.debugOverlay;
+    devPanel.hidden = !view.debugOverlay;
+    if (view.debugOverlay) updateDevStage(parseInt(devSlider.value) / 100);
+  }
+});
 
 // --- HUD ---
 

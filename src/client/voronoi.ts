@@ -381,6 +381,45 @@ export function generatePieces(
   return pieces;
 }
 
+// ---------------------------------------------------------------------------
+// Dev: expose intermediate generation data for the noise-layer overlay
+// ---------------------------------------------------------------------------
+
+export interface VoronoiDebugData {
+  seeds: number[];
+  rawCells: { pts: { x: number; y: number }[]; tags: number[] }[];
+  /** Sample the edge-wobble simplex noise at a board-space point. */
+  sampleNoise: (x: number, y: number) => number;
+  /** Sample the tab-direction noise at a board-space edge midpoint. */
+  sampleTabNoise: (x: number, y: number) => number;
+  amplitude: number;
+  minDist: number;
+}
+
+export function generateDebugData(
+  roomSeed: number,
+  width: number,
+  height: number,
+  pieceCount = 40,
+): VoronoiDebugData {
+  const rng = mulberry32(roomSeed);
+  const noise2D = createNoise2D(mulberry32((roomSeed ^ 0x9e3779b9) >>> 0));
+  const minDist = seedSpacing(width, height, pieceCount);
+  const seeds = poissonDisk(rng, width, height, minDist);
+  const amplitude = Math.min(NOISE_AMP, minDist * 0.25);
+  const count = seeds.length / 2;
+  const rawCells: { pts: { x: number; y: number }[]; tags: number[] }[] = [];
+  for (let i = 0; i < count; i++) rawCells.push(computeCell(i, seeds, width, height));
+  return {
+    seeds,
+    rawCells,
+    sampleNoise: (x, y) => noise2D(x * NOISE_FREQ, y * NOISE_FREQ),
+    sampleTabNoise: (x, y) => noise2D(x * 0.05 + 137.7, y * 0.05 - 91.3),
+    amplitude,
+    minDist,
+  };
+}
+
 /**
  * Deterministic initial scatter: pieces ring the target area so the board
  * starts identical on the server and every client.
