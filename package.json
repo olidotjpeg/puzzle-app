@@ -1,0 +1,20 @@
+{
+  "name": "puzzle-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run dev:client & bun run dev:server & wait",
+    "dev:client": "bun build src/client/main.ts --outfile=public/bundle.js --watch",
+    "dev:server": "bun --watch src/server/index.ts",
+    "build": "bun build src/client/main.ts --outfile=public/bundle.js --minify",
+    "start": "bun run src/server/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "simplex-noise": "^4.0.3"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.8.0"
+  }
+}

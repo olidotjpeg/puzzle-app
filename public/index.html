@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>Cooperative Jigsaw</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1f2b; }
+    body { font-family: system-ui, -apple-system, sans-serif; }
+    #board { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
+    #board:active { cursor: grabbing; }
+
+    #hud {
+      position: fixed; top: 12px; left: 12px;
+      background: rgba(20, 22, 32, 0.85);
+      color: #e8e8f0; border-radius: 10px;
+      padding: 10px 14px; font-size: 13px;
+      display: flex; flex-direction: column; gap: 6px;
+      max-width: 240px; backdrop-filter: blur(6px);
+      user-select: none;
+    }
+    #roomLink { cursor: pointer; font-weight: 600; color: #8ab4ff; }
+    #roomLink:hover { text-decoration: underline; }
+    .player { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+    #counter { color: #a8adc0; }
+    #uploadBtn {
+      background: #4363d8; color: white; border: none; border-radius: 6px;
+      padding: 6px 10px; font-size: 13px; cursor: pointer;
+    }
+    #uploadBtn:hover { background: #3553c4; }
+
+    #solved {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.45); color: white; font-size: 48px; font-weight: 700;
+      pointer-events: none; text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+    }
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: rgba(20, 22, 32, 0.92); color: #e8e8f0;
+      padding: 10px 18px; border-radius: 8px; font-size: 14px;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="board"></canvas>
+  <div id="hud">
+    <div id="roomLink" title="Click to copy the room link"></div>
+    <div id="players"></div>
+    <div id="counter"></div>
+    <button id="uploadBtn" hidden>Upload image</button>
+    <input id="fileInput" type="file" accept="image/*" hidden />
+  </div>
+  <div id="solved" hidden>🎉 Solved!</div>
+  <div id="toast" hidden></div>
+  <script src="/bundle.js"></script>
+</body>
+</html>

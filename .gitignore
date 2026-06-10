@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output (rebuilt via `bun run build`)
+public/bundle.js
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+
+# Env files
+.env
+.env.*
